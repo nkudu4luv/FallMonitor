@@ -1,0 +1,6 @@
+streamlit>=1.40
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+xgboost>=3.0
+plotly>=5.18
