@@ -25,6 +25,17 @@ SOS = signal.butter(4, 20, btype="low", fs=FS_RAW, output="sos")
 HOP_S, MAX_SECONDS = 0.5, 900
 INK, RED, BLUE, AMBER = "#12303B", "#C9314B", "#2F6F8F", "#B7791F"
 
+
+def asset_path(directory: str, filename: str) -> str:
+    nested = os.path.join(HERE, directory, filename)
+    if os.path.isfile(nested):
+        return nested
+    flat = os.path.join(HERE, filename)
+    if os.path.isfile(flat):
+        return flat
+    raise FileNotFoundError(f"Required asset not found: {nested} or {flat}")
+
+
 # measured on unseen participants (continuous recordings, XGBoost): threshold -> (falls detected %, false alarms/hour)
 MEASURED = {0.5: (99.4, 2.50), 0.9: (99.1, 1.75), 0.99: (98.4, 1.25)}
 
@@ -154,7 +165,7 @@ def reason_text(prob, names, values, shap_row, thr, top=3):
 @st.cache_resource
 def load_model():
     m = xgb.XGBClassifier()
-    m.load_model(os.path.join(HERE, "model", "xgb_model.json"))
+    m.load_model(asset_path("model", "xgb_model.json"))
     return m
 
 
@@ -220,7 +231,7 @@ src = st.radio("Recording", ["Demo", "Upload my own file"], horizontal=True)
 units, fs, demo = "counts", FS_RAW, None
 if src == "Demo":
     demo = st.selectbox("Choose a demo", DEMOS, format_func=lambda d: d["label"])
-    raw = open(os.path.join(HERE, "demo", demo["file"]), "rb").read()
+    raw = open(asset_path("demo", demo["file"]), "rb").read()
     st.caption("Ground truth: " + demo["truth"] + " These demo participants were not used to train the model.")
 else:
     up = st.file_uploader("Sensor file (.csv or .txt)", type=["csv", "txt"])
